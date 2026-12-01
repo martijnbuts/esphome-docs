@@ -70,6 +70,14 @@ been unplugged, it means that the file is for another chip.
 
 Only the RTL8761BU has been tested so far. Firmware download is only implemented for Realtek controllers.
 
+## Identifying the Dongle
+
+The log shows which dongle is in use when it starts, and again every time you open the logs: its USB vendor and
+product ID, manufacturer and product name, and for a controller that started also its Bluetooth version, manufacturer
+number, HCI revision, LMP subversion and address. Use the IDs for `vid` and `pid` when more than one dongle is
+connected. With `realtek:` configured, the ROM version of the chip is shown as well once it has been read, which is
+only the case when the controller still ran from ROM.
+
 ## Notes
 
 - Realtek controllers are the only ones that get firmware; other dongles that need firmware from the host are not
