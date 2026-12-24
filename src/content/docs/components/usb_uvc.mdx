@@ -125,9 +125,10 @@ The infrared camera sends plain grayscale pictures. They are encoded as JPEG by 
   resolutions a camera supports are logged at the `DEBUG` level when it is plugged in.
 
 The camera lights its lamp for every other picture. The component leaves out the dark ones, so there are at most half as
-many pictures as the camera sends. The lamp reaches a few meters.
+many pictures as the camera sends.
 
-The infrared camera needs USB high speed, which only the ESP32-P4 has.
+The pictures are not compressed, so anything larger than a very small picture needs USB high speed, which only the
+ESP32-P4 has.
 
 The **infrared** switch has all options from [Switch](/components/switch/#base-switch-configuration). Set
 **restore_mode** to `ALWAYS_ON` to always start with the infrared camera.
