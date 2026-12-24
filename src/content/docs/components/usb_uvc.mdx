@@ -38,6 +38,8 @@ usb_uvc:
   no pictures while idle.
 - **frame_buffer_count** (*Optional*, int): The number of frame buffers in PSRAM, from `2` to `4`. Defaults to
   `3`. Each buffer is as large as the largest frame the camera reports for the resolution.
+- **infrared** (*Optional*): Use the infrared camera of a webcam for face recognition. See
+  [Infrared Camera](#infrared-camera).
 - **id** (*Optional*, [ID](/guides/configuration-types/#id)): Manually specify the ID used for code generation.
 
 > [!NOTE]
@@ -94,6 +96,45 @@ the entities show the values of the camera itself.
   and flicker in the light of lamps. Other options are `Off` and `Automatic`; not every camera has the last one.
   All options from [Select](/components/select/#base-select-configuration).
 
+## Infrared Camera
+
+A webcam for face recognition, such as Windows Hello, is two cameras in one device: a color camera and an infrared
+camera with a lamp of its own. The infrared camera also gives a picture in a dark room. ESPHome supports one camera
+entity, so a switch chooses which of the two it shows.
+
+```yaml
+usb_uvc:
+  name: USB Camera
+  infrared:
+    encoder_id: jpeg_encoder
+
+camera_encoder:
+  id: jpeg_encoder
+
+switch:
+  - platform: usb_uvc
+    infrared:
+      name: USB Camera Infrared
+```
+
+The infrared camera sends plain grayscale pictures. They are encoded as JPEG by a
+[camera encoder](/components/camera/camera_encoder/).
+
+- **encoder_id** (**Required**, [ID](/guides/configuration-types/#id)): The camera encoder to use.
+- **resolution** (*Optional*, string): The resolution, written as `WIDTHxHEIGHT`. Defaults to `640x360`. The
+  resolutions a camera supports are logged at the `DEBUG` level when it is plugged in.
+
+The camera lights its lamp for every other picture. The component leaves out the dark ones, so there are at most half as
+many pictures as the camera sends. The lamp reaches a few meters.
+
+The infrared camera needs USB high speed, which only the ESP32-P4 has.
+
+The **infrared** switch has all options from [Switch](/components/switch/#base-switch-configuration). Set
+**restore_mode** to `ALWAYS_ON` to always start with the infrared camera.
+
+> [!NOTE]
+> This shows a picture only. It does not recognize faces.
+
 ## Example
 
 ```yaml
@@ -110,6 +151,7 @@ usb_uvc:
 ## See Also
 
 - [Camera](/components/camera/)
+- [Camera Encoder](/components/camera/camera_encoder/)
 - [USB Host](/components/usb_host/)
 - [MIPI-CSI Camera](/components/mipi_csi/)
 - <APIRef text="usb_uvc.h" path="usb_uvc/usb_uvc.h" />
