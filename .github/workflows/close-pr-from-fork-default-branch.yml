@@ -1,0 +1,42 @@
+name: Close PR from fork default branch
+
+# Closes a pull request opened from a fork's current or next branch, with a
+# comment asking for a feature branch. Maintainers can apply the
+# allow-fork-default-branch label to exempt a PR (labels need write access, so
+# contributors can't exempt themselves). Details: esphome/workflows
+# close-pr-from-fork-default-branch.yml.
+
+on:
+  workflow_run:
+    workflows: [PR event]
+    types: [completed]
+  schedule:
+    - cron: "17 * * * *"  # catches doorbell runs that were held for approval
+  workflow_dispatch:
+    inputs:
+      pr-number:
+        description: Pull request number
+        required: true
+
+permissions: {}
+
+jobs:
+  close:
+    name: Close PR from fork current/next branch
+    # yamllint disable-line rule:line-length
+    uses: esphome/workflows/.github/workflows/close-pr-from-fork-default-branch.yml@d15f17137d75eb3dd525f0d06ba531f93687bffc  # 2026.12.3
+    permissions:
+      contents: read  # the shared workflow checks out its own script
+      issues: write  # GITHUB_TOKEN fallback comment; the shared workflow declares it, so the caller must grant it
+      pull-requests: write  # read and check the PR; GITHUB_TOKEN fallback close
+    with:
+      pr-number: ${{ inputs.pr-number }}
+      app-client-id: ${{ vars.ESPHOME_GITHUB_APP_CLIENT_ID }}
+      branches: |
+        current
+        next
+      exempt-label: allow-fork-default-branch
+      example-branch: my-docs-branch
+      branch-note: "`current` is the live docs and `next` is the docs for the upcoming release."
+    secrets:
+      ESPHOME_GITHUB_APP_PRIVATE_KEY: ${{ secrets.ESPHOME_GITHUB_APP_PRIVATE_KEY }}
