@@ -44,6 +44,56 @@ usb_uvc:
 > A webcam keeps streaming over USB once it is set up, also when nobody is watching, so it uses some CPU time
 > all the time.
 
+## Picture Controls
+
+The [number](/components/number/), [switch](/components/switch/) and [select](/components/select/) platforms change the
+picture settings of the camera. Only the controls that the camera has do something; the others stay unknown and log a
+warning when they are used.
+
+```yaml
+number:
+  - platform: usb_uvc
+    brightness:
+      name: Camera Brightness
+    exposure_time:
+      name: Camera Exposure Time
+
+switch:
+  - platform: usb_uvc
+    auto_exposure:
+      name: Camera Automatic Exposure
+
+select:
+  - platform: usb_uvc
+    power_line_frequency:
+      name: Camera Power Line Frequency
+```
+
+A value set here is sent again each time the camera connects, but it is not kept over a restart of the ESP. Until then
+the entities show the values of the camera itself.
+
+### Number
+
+- **brightness**, **contrast**, **saturation**, **hue**, **sharpness**, **gamma**, **gain**,
+  **backlight_compensation**, **focus** and **zoom** (*Optional*): A percentage of the range that the camera reports.
+  All options from [Number](/components/number/#base-number-configuration).
+- **white_balance_temperature** (*Optional*): The color temperature of the light in the room, from 2000 K to 10000 K.
+  All options from [Number](/components/number/#base-number-configuration).
+- **exposure_time** (*Optional*): How long each picture is exposed, from 0.1 ms to 1000 ms.
+  All options from [Number](/components/number/#base-number-configuration).
+
+### Switch
+
+- **auto_white_balance**, **auto_exposure** and **auto_focus** (*Optional*): Let the camera choose the value itself.
+  Most cameras refuse a value for **white_balance_temperature**, **exposure_time** or **focus** while this is on.
+  All options from [Switch](/components/switch/#base-switch-configuration).
+
+### Select
+
+- **power_line_frequency** (*Optional*): Set to the frequency of the mains, `50 Hz` or `60 Hz`, this prevents stripes
+  and flicker in the light of lamps. Other options are `Off` and `Automatic`; not every camera has the last one.
+  All options from [Select](/components/select/#base-select-configuration).
+
 ## Example
 
 ```yaml
