@@ -29,11 +29,48 @@ The [USB Host](/components/usb_host/) component is loaded automatically; configu
 - **product** (*Optional*, string): Only match a dongle whose USB product string is exactly this.
 - **interface_description** (*Optional*, string): Only match a device one of whose USB interfaces has exactly this
   interface string. The first such interface is used and must be the Bluetooth controller interface.
+- **realtek** (*Optional*): Firmware to download into a Realtek controller. See [Realtek Dongles](#realtek-dongles).
+
+  - **firmware** (**Required**, filename): The firmware file for the chip, for example `rtl8761bu_fw.bin`.
+  - **firmware_config** (*Optional*, filename): The configuration file that belongs with `firmware`, for a chip that
+    has one, for example `rtl8761bu_config.bin`.
 
 With `vid` and `pid` left at `0`, the component takes the first connected device with a Bluetooth controller interface
 (USB class `E0`, subclass `01`, protocol `01`) and ignores every other device. More than one entry is allowed when
 the matching options tell the entries apart, for example by `vid` and `pid`. The matching options work as described for
 [USB Host devices](/components/usb_host/#device-configuration-options).
+
+## Realtek Dongles
+
+A Realtek controller, such as the RTL8761BU in the TP-Link UB500, starts from a program in its read-only memory (ROM)
+and does not work over the air until firmware is downloaded into it. It loses that firmware when it loses power, so the
+component downloads it again each time the dongle starts from its ROM.
+
+The firmware is not included in ESPHome. Download the files for your chip from the `rtl_bt` folder of
+[linux-firmware](https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/tree/rtl_bt)
+and put them in your configuration directory.
+
+```yaml
+# Example configuration entry for a TP-Link UB500
+usb_host:
+  max_packet_size: 512
+
+usb_bluetooth:
+  - realtek:
+      firmware: rtl8761bu_fw.bin
+      firmware_config: rtl8761bu_config.bin
+```
+
+`max_packet_size` on [USB Host](/components/usb_host/) must be `512` or more, because a part of the firmware is sent
+as one USB transfer that does not fit in a smaller buffer.
+
+The firmware file is checked when the configuration is validated. When the dongle has another
+chip than the firmware is for, nothing is downloaded and a warning is logged. After a download, the log shows
+`Firmware loaded` with the new version.
+
+> [!NOTE]
+> Only the RTL8761BU has been tested. Firmware files that contain security headers are not supported; validation
+> reports an error for them.
 
 ## Identifying the Dongle
 
@@ -44,8 +81,8 @@ connected.
 
 ## Notes
 
-- Dongles that need firmware from the host are not supported yet. This includes Realtek controllers such as the
-  RTL8761BU, which answer the start-up commands but do not work over the air without it.
+- Firmware download is only supported for Realtek controllers. Other dongles that need firmware from the host answer the
+  start-up commands but do not work over the air.
 - `max_transfer_requests` on [USB Host](/components/usb_host/) must be `4` or more; the default is `16`.
 - On the ESP32-P4, a full-speed dongle connected through a USB 2.0 hub (including a hub built into a development
   board) needs `full_speed_only: true` on [USB Host](/components/usb_host/), because the ESP-IDF USB host does not
