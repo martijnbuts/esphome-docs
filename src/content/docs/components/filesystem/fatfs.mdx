@@ -6,8 +6,8 @@ title: "FAT Filesystem"
 import APIRef from '@components/APIRef.astro';
 
 The `fatfs` filesystem platform keeps files on a [storage device](/components/storage/) in the FAT12, FAT16 or
-FAT32 format, as used on SD cards and USB drives, so the files can also be read on a computer. It uses the FatFs
-library in ESP-IDF, so it is available only on ESP32.
+FAT32 format, as used on SD cards and USB drives, so the files can also be read on a computer. It can also
+use [exFAT](#exfat). It uses the FatFs library in ESP-IDF, so it is available only on ESP32.
 
 The storage device must have 512 byte blocks. Media that must be erased before it is written, such as raw flash, is
 not supported; use the [LittleFS filesystem](/components/filesystem/littlefs/) there.
@@ -20,7 +20,26 @@ filesystem:
 
 ## Configuration Variables
 
+- **exfat** (*Optional*, boolean): Also support media in the exFAT format. See [exFAT](#exfat). Defaults to `false`.
 - All options from [Filesystem](/components/filesystem/#configuration-variables).
+
+## exFAT
+
+SDXC cards, which are larger than 32 GB, are sold with the exFAT format. Set `exfat: true` to use such a card without
+formatting it again:
+
+```yaml
+filesystem:
+  - platform: fatfs
+    exfat: true
+```
+
+ESP-IDF leaves exFAT out of FatFs, so ESPHome builds a copy of ESP-IDF's FatFs with exFAT turned on. This needs the
+ESP-IDF toolchain. The setting applies to all `fatfs` filesystems in the configuration.
+
+> [!IMPORTANT]
+> Microsoft holds patents on exFAT. If you distribute devices with this option turned on, check whether you need a
+> license.
 
 ## Notes
 
@@ -29,7 +48,9 @@ filesystem:
   clock is set, files get the oldest date FAT can store, 1 January 1980.
 - A file open for writing cannot be opened a second time, and an open file cannot be removed or renamed. These calls
   fail with `filesystem::FsError::FS_ERROR_DENIED`. A file can be open several times for reading.
-- `format()` and `format_if_mount_failed` pick FAT12, FAT16 or FAT32 from the size of the media.
+- `format()` and `format_if_mount_failed` pick FAT12, FAT16 or FAT32 from the size of the media. With `exfat: true`,
+  media of 32 GB and larger get exFAT.
+- A file on exFAT can be larger than 4 GB, but files of 2 GiB and larger cannot be opened.
 
 ## See Also
 
