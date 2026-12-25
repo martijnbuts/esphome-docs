@@ -49,7 +49,7 @@ ESP-IDF toolchain. The setting applies to all `fatfs` filesystems in the configu
 - A file open for writing cannot be opened a second time, and an open file cannot be removed or renamed. These calls
   fail with `filesystem::FsError::FS_ERROR_DENIED`. A file can be open several times for reading.
 - `format()` and `format_if_mount_failed` pick FAT12, FAT16 or FAT32 from the size of the media. With `exfat: true`,
-  media of 32 GB and larger get exFAT.
+  media larger than 32 GiB, such as a 64 GB card, get exFAT.
 - A file on exFAT can be larger than 4 GB, but files of 2 GiB and larger cannot be opened.
 
 ## See Also
