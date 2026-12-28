@@ -25,6 +25,10 @@ usb_hid:
   [Keyboard Triggers](#keyboard-triggers).
 - **on_key_release** (*Optional*, [Automation](/automations/)): An automation to perform when a key is released. See
   [Keyboard Triggers](#keyboard-triggers).
+- **on_media_key_press** (*Optional*, [Automation](/automations/)): An automation to perform when a media key is
+  pressed. See [Media Key Triggers](#media-key-triggers).
+- **on_media_key_release** (*Optional*, [Automation](/automations/)): An automation to perform when a media key is
+  released. See [Media Key Triggers](#media-key-triggers).
 - **on_mouse_move** (*Optional*, [Automation](/automations/)): An automation to perform when a mouse moves. See
   [Mouse Triggers](#mouse-triggers).
 - **on_mouse_wheel** (*Optional*, [Automation](/automations/)): An automation to perform when the wheel turns. See
@@ -46,7 +50,6 @@ uses at least two, a hub also uses channels, and the ESP32-S2 and ESP32-S3 have 
 
 Not supported:
 
-- Media keys, such as volume and play. They are not part of the boot protocol.
 - Scroll Lock and its indicator.
 - Game controllers, touch screens, drawing tablets and other HID devices.
 
@@ -84,6 +87,37 @@ usb_hid:
         then:
           - light.toggle: desk_lamp
 ```
+
+## Media Key Triggers
+
+`on_media_key_press` and `on_media_key_release` run for keys such as volume, mute and play. They work with keyboards,
+and with other devices that have these keys, such as the volume buttons of a USB headset. The variable `x` of type
+`uint16_t` is the code of the key from the consumer page of the
+[HID Usage Tables](https://usb.org/document-library/hid-usage-tables-15):
+
+| Value  | Key            | Value  | Key         |
+| ------ | -------------- | ------ | ----------- |
+| `0xB5` | Next track     | `0xE2` | Mute        |
+| `0xB6` | Previous track | `0xE9` | Volume up   |
+| `0xCD` | Play/pause     | `0xEA` | Volume down |
+
+```yaml
+usb_hid:
+  on_media_key_press:
+    - if:
+        condition:
+          lambda: return x == 0xE9;
+        then:
+          - media_player.volume_up: living_room_player
+```
+
+A key that is held does not repeat. Media keys use USB host channels as well, so these triggers can lower the number of
+devices that work at the same time.
+
+> [!NOTE]
+> Some keyboards switch their media keys off in the boot protocol. When these triggers are used, a keyboard stays in its
+> normal mode if its reports have the same layout as in the boot protocol. The media keys of other keyboards of this
+> kind do not work.
 
 ## Mouse Triggers
 
